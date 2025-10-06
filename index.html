@@ -295,7 +295,7 @@
 
           // Prepare content array with text and all images
           const content = [];
-          let baseText = `Extract all calendar events from these images and generate a valid ICS file containing each event. If no time zone is explicitly visible in the images, assume the time zone is ${
+          let baseText = `Extract all calendar events from these images and generate a valid ICS file containing each event. If no year is visible, assume the year is ${new Date().getFullYear()}. If no time zone is explicitly visible in the images, assume the time zone is ${
             Intl.DateTimeFormat().resolvedOptions().timeZone
           }. If an explicit time zone is given in the input, use the same time zone for the ICS event via the TZID property. Include all required ICS fields and use proper date/time formatting.`;
           if (extraContext) {
