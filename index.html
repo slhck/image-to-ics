@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert images of schedules into ICS calendar files using AI. No more manual data entry." />
+    <meta name="theme-color" content="#faf7f2" />
     <title>Image to ICS Converter</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="https://unpkg.com/dropzone@5/dist/min/dropzone.min.js"></script>
@@ -14,138 +16,240 @@
     <script src="https://cdn.jsdelivr.net/npm/ical.js@1.5.0/build/ical.min.js"></script>
   </head>
   <body>
+    <!-- Decorative floating elements -->
+    <div class="floating-shapes" aria-hidden="true">
+      <svg class="shape shape-1" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="40" stroke="currentColor" stroke-width="2" stroke-dasharray="8 4"/>
+      </svg>
+      <svg class="shape shape-2" viewBox="0 0 100 100" fill="none">
+        <rect x="20" y="20" width="60" height="60" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <svg class="shape shape-3" viewBox="0 0 100 100" fill="none">
+        <polygon points="50,10 90,90 10,90" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </div>
+
     <div class="container">
-      <h1>Image to ICS Converter</h1>
-      <p class="app-description">Convert your images into calendar events. No more typing or manually clicking in your calendar app.</p>
+      <!-- Header with distinctive typography -->
+      <header class="header">
+        <h1>
+          <span class="title-line">Image</span>
+          <span class="title-accent">to</span>
+          <span class="title-line">ICS</span>
+        </h1>
+        <p class="app-description">
+          Transform your schedule snapshots into calendar events.
+          Let AI do the tedious work.
+        </p>
+      </header>
 
       <!-- API Key Section -->
-      <div class="mb-6">
-        <div class="api-key-section">
-          <div id="apiKeyEntry" class="api-key-entry">
-            <div class="api-key-input-container">
-              <input
-                type="password"
-                id="apiKey"
-                placeholder="Enter your OpenAI API Key"
-                class="input api-key-input"
-              />
-              <button onclick="setApiKey()" class="button button-blue api-key-btn">
-                Set Key
-              </button>
-            </div>
-            <p class="api-key-help">
-              Your API key is stored locally and never sent to any server
-              except OpenAI. <a
-                href="https://platform.openai.com/api-keys"
-                target="_blank"
-                >Get your API key here</a>.
-            </p>
+      <section class="section api-key-section" aria-labelledby="api-key-heading">
+        <div class="section-marker" aria-hidden="true">01</div>
+        <h2 id="api-key-heading" class="section-title">
+          <span class="section-title-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+            </svg>
+          </span>
+          API Access
+        </h2>
+
+        <div id="apiKeyEntry" class="api-key-entry">
+          <div class="api-key-input-container">
+            <input
+              type="password"
+              id="apiKey"
+              placeholder="sk-..."
+              class="input api-key-input"
+              aria-label="OpenAI API Key"
+            />
+            <button onclick="setApiKey()" class="button button-blue api-key-btn">
+              Connect
+            </button>
           </div>
-          <div id="apiKeySet" class="hidden api-key-success">
-            <div class="flex justify-between items-center">
-              <span class="success-text">✓ OpenAI API Key is set</span>
-              <button onclick="clearApiKey()" class="button button-red api-key-clear">
-                Clear API Key
-              </button>
-            </div>
-          </div>
+          <p class="api-key-help">
+            Your key stays in your browser, never on our servers.
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+              Get a key
+            </a>
+          </p>
         </div>
-      </div>
+
+        <div id="apiKeySet" class="hidden api-key-success">
+          <span class="success-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Connected
+          </span>
+          <button onclick="clearApiKey()" class="button button-red api-key-clear">
+            Disconnect
+          </button>
+        </div>
+      </section>
 
       <!-- Upload UI Section -->
-      <div id="uploadUI">
+      <section id="uploadUI" class="section" aria-labelledby="upload-heading">
+        <div class="section-marker" aria-hidden="true">02</div>
+        <h2 id="upload-heading" class="section-title">
+          <span class="section-title-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </span>
+          Upload Images
+        </h2>
+
         <!-- Dropzone -->
-        <div class="mb-4">
+        <div class="dropzone-wrapper">
           <form id="imageUpload" class="dropzone">
             <div class="dz-message">
-              Drop your images here, click to upload, or paste from clipboard
-              (<code>Ctrl+V</code> or <code>⌘+V</code>)
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <span class="dropzone-text">Drop images here or click to browse</span>
+              <span class="dropzone-hint">
+                Paste from clipboard: <code>Ctrl+V</code> / <code>Cmd+V</code>
+              </span>
             </div>
-            <span class="helper-text"
-              >Supported file types: JPG, PNG, GIF, TIFF, BMP, WebP</span
-            ><br />
           </form>
+          <div class="dropzone-formats">
+            Accepts: JPG, PNG, GIF, TIFF, BMP, WebP
+          </div>
         </div>
 
         <!-- Extra Context Section -->
-        <div class="mb-4">
-          <label for="extraContext" class="extra-context-label"
-            >Optional: Extra context for event parsing</label
-          >
+        <div class="context-section">
+          <label for="extraContext" class="extra-context-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            Additional Context (Optional)
+          </label>
           <textarea
             id="extraContext"
             class="input extra-context-textarea"
             rows="2"
-            placeholder="e.g., Assume all events are part of a conference called 'XYZ'"
+            placeholder="e.g., All events are in Pacific Time, part of WWDC 2024..."
           ></textarea>
         </div>
 
         <!-- Convert Button -->
-        <div class="text-center mb-8">
+        <div class="action-section">
           <button
             id="convertButton"
             onclick="convertImages()"
-            class="button button-green button-large"
+            class="button button-green button-large convert-btn"
             disabled
           >
-            Convert to ICS
+            <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+              <path d="M2 17l10 5 10-5"/>
+              <path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span class="btn-text">Convert to Calendar</span>
           </button>
-          <p class="helper-text">
-            Your images will be processed by OpenAI.<br>
-            <a target="_blank" href="https://openai.com/enterprise-privacy/"
-              >Enterprise Privacy policies apply.</a
-            >
+          <p class="helper-text action-helper">
+            Processed via OpenAI ·
+            <a href="https://openai.com/enterprise-privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
           </p>
+        </div>
+      </section>
+
+      <!-- Loading Indicator -->
+      <div id="loadingIndicator" class="hidden loading-section">
+        <div class="loading-content">
+          <div class="spinner-container">
+            <div class="spinner"></div>
+            <div class="spinner-text">
+              <span class="spinner-dots">
+                <span>.</span><span>.</span><span>.</span>
+              </span>
+            </div>
+          </div>
+          <p id="loadingText" class="loading-text">Processing your images</p>
+          <div class="loading-bar">
+            <div class="loading-bar-fill"></div>
+          </div>
         </div>
       </div>
 
       <!-- Download Section -->
-      <div id="downloadSection" class="hidden card text-center">
-        <p class="mb-4">Your ICS file is ready!</p>
+      <section id="downloadSection" class="hidden section results-section" aria-labelledby="results-heading">
+        <div class="section-marker" aria-hidden="true">03</div>
+        <h2 id="results-heading" class="section-title">
+          <span class="section-title-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </span>
+          Your Calendar is Ready
+        </h2>
 
         <!-- Preview Section -->
         <div id="previewSection" class="preview-container">
-          <h3 class="preview-title">Preview Events</h3>
+          <h3 class="preview-title">Extracted Events</h3>
           <div id="eventsList" class="events-list"></div>
         </div>
 
-        <div class="flex justify-center gap-4">
+        <div class="results-actions">
           <a
             id="downloadLink"
             href="#"
             download="events.ics"
-            class="button button-blue"
+            class="button button-blue button-large download-btn"
           >
-            Download ICS File
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download .ics File
           </a>
-          <button onclick="restartProcess()" class="button button-gray">
-            Restart
+          <button onclick="restartProcess()" class="button button-gray restart-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+            Start Over
           </button>
         </div>
-      </div>
-
-      <!-- Loading Indicator -->
-      <div id="loadingIndicator" class="hidden text-center">
-        <div class="spinner"></div>
-        <p id="loadingText" class="helper-text">Processing your images...</p>
-      </div>
+      </section>
 
       <!-- Error Message -->
-      <div id="errorMessage" class="hidden error-message"></div>
+      <div id="errorMessage" class="hidden error-message" role="alert">
+        <span class="error-icon">!</span>
+        <span class="error-text"></span>
+      </div>
     </div>
 
     <!-- Footer -->
     <footer class="footer">
-      <p class="flex items-center justify-center gap-2">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><!-- Icon from Material Design Icons by Pictogrammers - https://github.com/Templarian/MaterialDesign/blob/master/LICENSE --><path fill="currentColor" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>&nbsp;
+      <div class="footer-content">
         <a
           href="https://github.com/slhck/image-to-ics"
           target="_blank"
           rel="noopener noreferrer"
+          class="footer-link"
         >
-          View on GitHub
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/>
+          </svg>
+          View Source
         </a>
-      </p>
+      </div>
     </footer>
 
     <script>
@@ -154,12 +258,18 @@
       const dropzone = new Dropzone("#imageUpload", {
         url: "#",
         autoProcessQueue: false,
-        maxFiles: null, // Allow multiple files
+        maxFiles: null,
         acceptedFiles: "image/*",
         init: function () {
           this.on("addedfile", function (file) {
             uploadedFiles.push(file);
             updateConvertButtonState();
+            // Add animation class
+            setTimeout(() => {
+              if (file.previewElement) {
+                file.previewElement.classList.add('file-added');
+              }
+            }, 50);
           });
           this.on("removedfile", function (file) {
             uploadedFiles = uploadedFiles.filter((f) => f !== file);
@@ -168,30 +278,27 @@
         },
       });
 
-      // Add paste event listener to the document
+      // Add paste event listener
       document.addEventListener("paste", function (event) {
-        // allow normal paste if focus is on an input or textarea
         const active = document.activeElement;
-        if (
-          active &&
-          (active.tagName === "INPUT" || active.tagName === "TEXTAREA")
-        ) {
-          return; // let the default paste happen
+        if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
+          return;
         }
 
-        // prevent the default paste action
         event.preventDefault();
         event.stopPropagation();
 
-        const items = (event.clipboardData || event.originalEvent.clipboardData)
-          .items;
+        const items = (event.clipboardData || event.originalEvent.clipboardData).items;
 
         for (const item of items) {
-          // check if the pasted content is an image
           if (item.type.indexOf("image") === 0) {
             const file = item.getAsFile();
-            // add the file to dropzone
             dropzone.addFile(file);
+
+            // Visual feedback for paste
+            const dropzoneEl = document.querySelector('.dropzone');
+            dropzoneEl.classList.add('paste-flash');
+            setTimeout(() => dropzoneEl.classList.remove('paste-flash'), 300);
           }
         }
       });
@@ -199,11 +306,18 @@
       function updateConvertButtonState() {
         const convertButton = document.getElementById("convertButton");
         const apiKey = localStorage.getItem("openai_api_key");
-        convertButton.disabled = !apiKey || uploadedFiles.length === 0;
-        convertButton.classList.toggle(
-          "button-disabled",
-          convertButton.disabled
-        );
+        const isDisabled = !apiKey || uploadedFiles.length === 0;
+
+        convertButton.disabled = isDisabled;
+        convertButton.classList.toggle("button-disabled", isDisabled);
+
+        // Update button text based on state
+        const btnText = convertButton.querySelector('.btn-text');
+        if (uploadedFiles.length === 0) {
+          btnText.textContent = 'Convert to Calendar';
+        } else {
+          btnText.textContent = 'Convert ' + uploadedFiles.length + ' Image' + (uploadedFiles.length !== 1 ? 's' : '');
+        }
       }
 
       // API Key Management
@@ -228,6 +342,11 @@
           localStorage.setItem("openai_api_key", apiKey);
           document.getElementById("apiKey").value = "";
           updateApiKeyDisplay();
+
+          // Success animation
+          const section = document.querySelector('.api-key-section');
+          section.classList.add('success-flash');
+          setTimeout(() => section.classList.remove('success-flash'), 500);
         }
       }
 
@@ -236,16 +355,24 @@
         updateApiKeyDisplay();
       }
 
+      // Allow Enter key to submit API key
+      document.getElementById("apiKey").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+          setApiKey();
+        }
+      });
+
       // Initialize API key display on page load
       document.addEventListener("DOMContentLoaded", updateApiKeyDisplay);
 
       // Show/Hide Elements
-      function toggleLoading(show, text = null) {
-        document
-          .getElementById("loadingIndicator")
-          .classList.toggle("hidden", !show);
+      function toggleLoading(show, text) {
+        const loadingIndicator = document.getElementById("loadingIndicator");
+        loadingIndicator.classList.toggle("hidden", !show);
+
         if (show) {
           document.getElementById("downloadSection").classList.add("hidden");
+          document.getElementById("uploadUI").classList.add("hidden");
         }
         document.getElementById("errorMessage").classList.add("hidden");
 
@@ -256,8 +383,13 @@
 
       function showError(message) {
         const errorDiv = document.getElementById("errorMessage");
-        errorDiv.textContent = message;
+        const errorText = errorDiv.querySelector('.error-text');
+        errorText.textContent = message;
         errorDiv.classList.remove("hidden");
+
+        // Shake animation
+        errorDiv.classList.add('error-shake');
+        setTimeout(() => errorDiv.classList.remove('error-shake'), 500);
       }
 
       // Convert Images to ICS
@@ -273,12 +405,9 @@
           return;
         }
 
-        // get extra context from the input field
-        const extraContext = document
-          .getElementById("extraContext")
-          .value.trim();
+        const extraContext = document.getElementById("extraContext").value.trim();
 
-        toggleLoading(true, "Processing images...");
+        toggleLoading(true, "Analyzing images...");
 
         try {
           // Convert all images to base64 in parallel
@@ -293,33 +422,32 @@
             )
           );
 
-          // Prepare content array with text and all images
+          // Prepare content array
           const content = [];
-          let baseText = `Extract all calendar events from these images and generate a valid ICS file containing each event. If no year is visible, assume the year is ${new Date().getFullYear()}. If no time zone is explicitly visible in the images, assume the time zone is ${
-            Intl.DateTimeFormat().resolvedOptions().timeZone
-          }. If an explicit time zone is given in the input, use the same time zone for the ICS event via the TZID property. Include all required ICS fields and use proper date/time formatting.`;
+          let baseText = "Extract all calendar events from these images and generate a valid ICS file containing each event. If no year is visible, assume the year is " + new Date().getFullYear() + ". If no time zone is explicitly visible in the images, assume the time zone is " + Intl.DateTimeFormat().resolvedOptions().timeZone + ". If an explicit time zone is given in the input, use the same time zone for the ICS event via the TZID property. Include all required ICS fields and use proper date/time formatting.";
+
           if (extraContext) {
-            baseText += ` The user has specified additional context for the events: ${extraContext}`;
+            baseText += " The user has specified additional context for the events: " + extraContext;
           }
           content.push({ type: "text", text: baseText });
+
           for (const base64 of base64Images) {
             content.push({
               type: "image_url",
               image_url: {
-                url: `data:image/jpeg;base64,${base64}`,
+                url: "data:image/jpeg;base64," + base64,
               },
             });
           }
 
-          toggleLoading(true, "Fetching OpenAI response...");
+          toggleLoading(true, "Extracting calendar events...");
 
-          // Single API call with all images
           const response = await fetch(
             "https://api.openai.com/v1/chat/completions",
             {
               method: "POST",
               headers: {
-                Authorization: `Bearer ${apiKey}`,
+                Authorization: "Bearer " + apiKey,
                 "Content-Type": "application/json",
               },
               body: JSON.stringify({
@@ -343,15 +471,11 @@
 
           if (!response.ok) {
             const errorData = await response.json();
-            throw new Error(
-              errorData.error?.message || "Failed to process images"
-            );
+            throw new Error(errorData.error?.message || "Failed to process images");
           }
 
           const data = await response.json();
-
           console.debug("Raw response:", data);
-
           console.log("Usage in tokens:", data.usage.total_tokens);
 
           const icsContent = data.choices[0].message.content
@@ -359,10 +483,7 @@
             .replace(/^```|```$/g, "");
 
           // Validate ICS content
-          if (
-            !icsContent.startsWith("BEGIN:VCALENDAR") ||
-            !icsContent.endsWith("END:VCALENDAR")
-          ) {
+          if (!icsContent.startsWith("BEGIN:VCALENDAR") || !icsContent.endsWith("END:VCALENDAR")) {
             throw new Error("Generated ICS content is not valid");
           }
 
@@ -374,14 +495,20 @@
 
           document.getElementById("downloadLink").href = downloadUrl;
 
-          // Hide upload UI and show download section
+          // Show results with animation
           document.getElementById("uploadUI").classList.add("hidden");
           document.getElementById("downloadSection").classList.remove("hidden");
+
+          // Trigger entrance animation
+          setTimeout(() => {
+            document.getElementById("downloadSection").classList.add("revealed");
+          }, 50);
 
           console.log("Conversion process completed successfully");
         } catch (error) {
           console.error("Conversion error:", error);
           showError(error.message || "An error occurred during conversion");
+          document.getElementById("uploadUI").classList.remove("hidden");
         } finally {
           toggleLoading(false);
         }
@@ -395,29 +522,78 @@
           const vevents = comp.getAllSubcomponents("vevent");
 
           const eventsList = document.getElementById("eventsList");
-          eventsList.innerHTML = "";
+          // Clear existing content safely
+          while (eventsList.firstChild) {
+            eventsList.removeChild(eventsList.firstChild);
+          }
 
           if (vevents.length === 0) {
-            eventsList.innerHTML = '<div class="event-item"><div class="event-title">No events found</div></div>';
+            const emptyItem = createEmptyEventItem();
+            eventsList.appendChild(emptyItem);
             return;
           }
 
-          vevents.forEach(veventComp => {
+          vevents.forEach((veventComp, index) => {
             const event = new ICAL.Event(veventComp);
-            const eventHtml = createEventHTML(event);
+            const eventHtml = createEventHTML(event, index);
             eventsList.appendChild(eventHtml);
           });
 
         } catch (error) {
           console.error("Error parsing ICS for preview:", error);
           const eventsList = document.getElementById("eventsList");
-          eventsList.innerHTML = '<div class="event-item"><div class="event-title">Error parsing events for preview</div></div>';
+          while (eventsList.firstChild) {
+            eventsList.removeChild(eventsList.firstChild);
+          }
+          const errorItem = createErrorEventItem();
+          eventsList.appendChild(errorItem);
         }
       }
 
-      function createEventHTML(event) {
+      function createEmptyEventItem() {
+        const eventDiv = document.createElement("div");
+        eventDiv.className = "event-item event-empty";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "event-title";
+        titleDiv.textContent = "No events found";
+        eventDiv.appendChild(titleDiv);
+
+        const descDiv = document.createElement("p");
+        descDiv.className = "event-description";
+        descDiv.textContent = "The AI couldn't extract any calendar events from the images.";
+        eventDiv.appendChild(descDiv);
+
+        return eventDiv;
+      }
+
+      function createErrorEventItem() {
+        const eventDiv = document.createElement("div");
+        eventDiv.className = "event-item event-error";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "event-title";
+        titleDiv.textContent = "Preview Error";
+        eventDiv.appendChild(titleDiv);
+
+        const descDiv = document.createElement("p");
+        descDiv.className = "event-description";
+        descDiv.textContent = "Couldn't parse events for preview, but the ICS file should still work.";
+        eventDiv.appendChild(descDiv);
+
+        return eventDiv;
+      }
+
+      function createEventHTML(event, index) {
         const eventDiv = document.createElement("div");
         eventDiv.className = "event-item";
+        eventDiv.style.animationDelay = (index * 0.05) + "s";
+
+        // Event number badge
+        const numberBadge = document.createElement("span");
+        numberBadge.className = "event-number";
+        numberBadge.textContent = String(index + 1).padStart(2, '0');
+        eventDiv.appendChild(numberBadge);
 
         // Event title
         const title = event.summary || "Untitled Event";
@@ -430,7 +606,32 @@
         if (event.startDate && event.endDate) {
           const datetimeDiv = document.createElement("div");
           datetimeDiv.className = "event-datetime";
-          datetimeDiv.textContent = formatEventDateTime(event.startDate, event.endDate);
+
+          // Create clock icon
+          const clockSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          clockSvg.setAttribute("width", "14");
+          clockSvg.setAttribute("height", "14");
+          clockSvg.setAttribute("viewBox", "0 0 24 24");
+          clockSvg.setAttribute("fill", "none");
+          clockSvg.setAttribute("stroke", "currentColor");
+          clockSvg.setAttribute("stroke-width", "2");
+
+          const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          circle.setAttribute("cx", "12");
+          circle.setAttribute("cy", "12");
+          circle.setAttribute("r", "10");
+          clockSvg.appendChild(circle);
+
+          const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+          polyline.setAttribute("points", "12 6 12 12 16 14");
+          clockSvg.appendChild(polyline);
+
+          datetimeDiv.appendChild(clockSvg);
+
+          const timeText = document.createElement("span");
+          timeText.textContent = formatEventDateTime(event.startDate, event.endDate);
+          datetimeDiv.appendChild(timeText);
+
           eventDiv.appendChild(datetimeDiv);
         }
 
@@ -438,7 +639,6 @@
         if (event.description) {
           const descDiv = document.createElement("div");
           descDiv.className = "event-description";
-          // Limit description length for preview
           const description = event.description.length > 150
             ? event.description.substring(0, 150) + "..."
             : event.description;
@@ -450,30 +650,33 @@
         if (event.location) {
           const locationDiv = document.createElement("div");
           locationDiv.className = "event-location";
-          locationDiv.textContent = "📍 " + event.location;
+
+          // Create location icon
+          const locSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          locSvg.setAttribute("width", "12");
+          locSvg.setAttribute("height", "12");
+          locSvg.setAttribute("viewBox", "0 0 24 24");
+          locSvg.setAttribute("fill", "none");
+          locSvg.setAttribute("stroke", "currentColor");
+          locSvg.setAttribute("stroke-width", "2");
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", "M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z");
+          locSvg.appendChild(path);
+
+          const locCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          locCircle.setAttribute("cx", "12");
+          locCircle.setAttribute("cy", "10");
+          locCircle.setAttribute("r", "3");
+          locSvg.appendChild(locCircle);
+
+          locationDiv.appendChild(locSvg);
+
+          const locText = document.createElement("span");
+          locText.textContent = event.location;
+          locationDiv.appendChild(locText);
+
           eventDiv.appendChild(locationDiv);
-        }
-
-        // Additional metadata
-        const metaDiv = document.createElement("div");
-        metaDiv.className = "event-meta";
-
-        if (event.uid) {
-          const uidSpan = document.createElement("span");
-          uidSpan.className = "event-meta-item";
-          uidSpan.textContent = "ID: " + event.uid.substring(0, 8) + "...";
-          metaDiv.appendChild(uidSpan);
-        }
-
-        if (event.organizer) {
-          const organizerSpan = document.createElement("span");
-          organizerSpan.className = "event-meta-item";
-          organizerSpan.textContent = "Organizer: " + (event.organizer.commonName || event.organizer);
-          metaDiv.appendChild(organizerSpan);
-        }
-
-        if (metaDiv.children.length > 0) {
-          eventDiv.appendChild(metaDiv);
         }
 
         return eventDiv;
@@ -484,27 +687,29 @@
           const start = startDate.toJSDate();
           const end = endDate.toJSDate();
 
-          const options = {
+          const dateOptions = {
             weekday: 'short',
-            year: 'numeric',
             month: 'short',
             day: 'numeric',
+          };
+
+          const timeOptions = {
             hour: '2-digit',
             minute: '2-digit'
           };
 
-          const startStr = start.toLocaleDateString('en-US', options);
+          const dateStr = start.toLocaleDateString('en-US', dateOptions);
+          const startTimeStr = start.toLocaleTimeString('en-US', timeOptions);
 
-          // If it's the same day, only show time for end
           const sameDay = start.toDateString() === end.toDateString();
 
           if (sameDay) {
-            const endTimeOptions = { hour: '2-digit', minute: '2-digit' };
-            const endStr = end.toLocaleTimeString('en-US', endTimeOptions);
-            return `${startStr} - ${endStr}`;
+            const endTimeStr = end.toLocaleTimeString('en-US', timeOptions);
+            return dateStr + " · " + startTimeStr + " - " + endTimeStr;
           } else {
-            const endStr = end.toLocaleDateString('en-US', options);
-            return `${startStr} - ${endStr}`;
+            const endDateStr = end.toLocaleDateString('en-US', dateOptions);
+            const endTimeStr = end.toLocaleTimeString('en-US', timeOptions);
+            return dateStr + " " + startTimeStr + " - " + endDateStr + " " + endTimeStr;
           }
         } catch (error) {
           console.error("Error formatting datetime:", error);
@@ -517,19 +722,446 @@
         uploadedFiles = [];
         dropzone.removeAllFiles();
 
-        // Show upload UI and hide download section
+        // Reset UI state
         document.getElementById("uploadUI").classList.remove("hidden");
         document.getElementById("downloadSection").classList.add("hidden");
-
-        // Clear any error messages
+        document.getElementById("downloadSection").classList.remove("revealed");
         document.getElementById("errorMessage").classList.add("hidden");
-
-        // Clear extra context
         document.getElementById("extraContext").value = "";
 
         // Update button state
         updateConvertButtonState();
+
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     </script>
+
+    <style>
+      /* Additional inline styles for enhanced interactivity */
+
+      /* Floating shapes */
+      .floating-shapes {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+      }
+
+      .shape {
+        position: absolute;
+        opacity: 0.06;
+        color: var(--ink);
+      }
+
+      .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: 10%;
+        left: -100px;
+        animation: floatShape 25s ease-in-out infinite;
+      }
+
+      .shape-2 {
+        width: 200px;
+        height: 200px;
+        bottom: 20%;
+        right: -50px;
+        animation: floatShape 20s ease-in-out infinite reverse;
+      }
+
+      .shape-3 {
+        width: 150px;
+        height: 150px;
+        top: 60%;
+        left: 10%;
+        animation: floatShape 30s ease-in-out infinite;
+        animation-delay: -5s;
+      }
+
+      @keyframes floatShape {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(20px, -30px) rotate(5deg); }
+        50% { transform: translate(-10px, 20px) rotate(-3deg); }
+        75% { transform: translate(30px, 10px) rotate(8deg); }
+      }
+
+      /* Header enhancements */
+      .header {
+        margin-bottom: var(--space-xl);
+      }
+
+      h1 {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3em;
+        align-items: baseline;
+      }
+
+      .title-line {
+        display: inline-block;
+      }
+
+      .title-accent {
+        font-family: 'Syne', sans-serif;
+        font-size: 0.4em;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: var(--sienna);
+        font-style: normal;
+        vertical-align: middle;
+        margin: 0 0.2em;
+      }
+
+      /* Section styling */
+      .section {
+        position: relative;
+        margin-bottom: var(--space-xl);
+      }
+
+      .section-marker {
+        position: absolute;
+        top: -8px;
+        right: 0;
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-xs);
+        color: var(--ink-muted);
+        opacity: 0.5;
+      }
+
+      .section-title {
+        font-family: 'Syne', sans-serif;
+        font-size: var(--text-sm);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--ink);
+        margin-bottom: var(--space-lg);
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      .section-title-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: var(--ink);
+        color: var(--cream);
+      }
+
+      /* API Key success badge */
+      .success-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-sm);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--success);
+        background: rgba(74, 124, 89, 0.1);
+        padding: var(--space-sm) var(--space-md);
+        border: var(--border-medium) solid var(--success);
+      }
+
+      /* Dropzone enhancements */
+      .dropzone-wrapper {
+        margin-bottom: var(--space-lg);
+      }
+
+      .dropzone-icon {
+        margin-bottom: var(--space-md);
+        color: var(--ink-muted);
+        transition: all 0.3s var(--ease-bounce);
+      }
+
+      .dropzone:hover .dropzone-icon {
+        color: var(--sienna);
+        transform: translateY(-4px);
+      }
+
+      .dropzone-text {
+        display: block;
+        font-family: 'Instrument Serif', serif;
+        font-size: var(--text-xl);
+        font-style: italic;
+        color: var(--ink);
+        margin-bottom: var(--space-sm);
+      }
+
+      .dropzone-hint {
+        display: block;
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-xs);
+        color: var(--ink-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .dropzone-formats {
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-xs);
+        color: var(--ink-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: var(--space-md);
+        text-align: center;
+      }
+
+      .paste-flash {
+        animation: flashBorder 0.3s ease-out;
+      }
+
+      @keyframes flashBorder {
+        0% { border-color: var(--indigo) !important; background: var(--cream-dark) !important; }
+        100% { border-color: var(--ink-muted) !important; background: var(--cream) !important; }
+      }
+
+      /* Context section */
+      .context-section {
+        margin-bottom: var(--space-xl);
+      }
+
+      .extra-context-label {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      /* Action section */
+      .action-section {
+        text-align: center;
+      }
+
+      .action-helper {
+        margin-top: var(--space-md);
+      }
+
+      .convert-btn {
+        min-width: 280px;
+      }
+
+      .btn-icon {
+        flex-shrink: 0;
+      }
+
+      /* Loading enhancements */
+      .loading-section {
+        padding: var(--space-2xl) 0;
+      }
+
+      .loading-content {
+        text-align: center;
+      }
+
+      .spinner-container {
+        position: relative;
+        display: inline-block;
+        margin-bottom: var(--space-lg);
+      }
+
+      .spinner-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-lg);
+        color: var(--sienna);
+      }
+
+      .spinner-dots span {
+        animation: dotPulse 1.4s infinite;
+        opacity: 0;
+      }
+
+      .spinner-dots span:nth-child(2) { animation-delay: 0.2s; }
+      .spinner-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+      @keyframes dotPulse {
+        0%, 60%, 100% { opacity: 0; }
+        30% { opacity: 1; }
+      }
+
+      .loading-text {
+        font-family: 'Syne', sans-serif;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--ink);
+        margin-bottom: var(--space-md);
+      }
+
+      .loading-bar {
+        width: 200px;
+        height: 4px;
+        background: var(--cream-dark);
+        border: var(--border-thin) solid var(--ink);
+        margin: 0 auto;
+        overflow: hidden;
+      }
+
+      .loading-bar-fill {
+        width: 30%;
+        height: 100%;
+        background: var(--sienna);
+        animation: loadingSlide 1.5s ease-in-out infinite;
+      }
+
+      @keyframes loadingSlide {
+        0% { transform: translateX(-100%); }
+        50% { transform: translateX(250%); }
+        100% { transform: translateX(-100%); }
+      }
+
+      /* Results section */
+      .results-section {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.5s var(--ease-out);
+      }
+
+      .results-section.revealed {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .results-actions {
+        display: flex;
+        gap: var(--space-md);
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: var(--space-xl);
+      }
+
+      .download-btn {
+        min-width: 220px;
+      }
+
+      /* Event number badge */
+      .event-number {
+        position: absolute;
+        top: var(--space-md);
+        right: var(--space-md);
+        font-family: 'Space Mono', monospace;
+        font-size: var(--text-xs);
+        color: var(--cream);
+        background: var(--ink);
+        padding: var(--space-xs) var(--space-sm);
+        font-weight: 700;
+      }
+
+      .event-datetime {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      .event-location {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      /* Error enhancements */
+      .error-message {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+      }
+
+      .error-icon {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        background: var(--error);
+        color: var(--cream);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-family: 'Space Mono', monospace;
+      }
+
+      .error-shake {
+        animation: shake 0.5s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-8px); }
+        40%, 80% { transform: translateX(8px); }
+      }
+
+      .success-flash {
+        animation: successPulse 0.5s ease-out;
+      }
+
+      @keyframes successPulse {
+        0% { box-shadow: 0 0 0 0 rgba(74, 124, 89, 0.4); }
+        100% { box-shadow: 0 0 0 20px rgba(74, 124, 89, 0); }
+      }
+
+      /* Footer enhancements */
+      .footer-content {
+        display: flex;
+        justify-content: center;
+      }
+
+      .footer-link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-sm);
+      }
+
+      /* File added animation */
+      .dz-preview.file-added {
+        animation: fileAdded 0.4s var(--ease-bounce);
+      }
+
+      @keyframes fileAdded {
+        0% { opacity: 0; transform: scale(0.8); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .section-marker {
+          display: none;
+        }
+
+        .results-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .download-btn,
+        .convert-btn {
+          min-width: auto;
+          width: 100%;
+        }
+
+        h1 {
+          justify-content: center;
+          text-align: center;
+        }
+
+        h1::after {
+          left: 50%;
+          transform: translateX(-50%);
+        }
+
+        .app-description {
+          text-align: center;
+        }
+      }
+    </style>
   </body>
 </html>
