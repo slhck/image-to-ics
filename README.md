@@ -16,7 +16,7 @@ The image can contain one or multiple events, and the output will be a single IC
 
 ## Behind the scenes
 
-The image is processed by an LLM to extract the events. The LLM used is gpt-4o-mini.
+The image is processed by an LLM to extract the events. The LLM used is gpt-5.6-luna.
 It is instructed to extract the events from the image and return them in an ICS format.
 
 The whole code was <s>written</s> vibe-coded by Cursor with claude-3.5-sonnet initially, and other models later on.
